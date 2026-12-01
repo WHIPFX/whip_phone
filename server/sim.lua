@@ -1,11 +1,10 @@
 -- Which phone a player is using, and which SIM is in it — worked out by the server on EVERY request
 -- from the items they carry, never taken from the page. Swap the SIM and the next request is the new
--- number; take someone else's SIM and you are them on the phone (Josh, 7 Oct 2026).
+-- number; take someone else's SIM and you are them on the phone.
 --
 -- THE PHONE: the one opened from its own menu (Use on that phone) while it is still carried; else the one in the
--- Phone accessory slot; else the first phone in the pockets, the lowest slot (Josh, 10 Oct 2026: "the first slot in
--- the list gets the phone if opening via hotkey, but they can always open context if they wanna open the other
--- phone"). The hotkey, the F1 wheel and the Open export forget the choice, so they open the first.
+-- Phone accessory slot; else the first phone in the pockets, the lowest slot. The hotkey, the F1 wheel and the Open
+-- export forget the choice, so they open the first.
 -- THE SIM: the card in that phone's SIM tray (its panel, server/items.lua: metadata.sim[1]).
 --   { state = 'ok', number, owner }   the number works
 --   { state = 'nosim' }               no card in the tray

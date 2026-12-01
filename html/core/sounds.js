@@ -1,8 +1,8 @@
-// PHONE SOUNDS — ringtones, the message tone and notification sounds, made in the page (Josh, 12 Oct 2026).
+// PHONE SOUNDS — ringtones, the message tone and notification sounds, made in the page.
 //
 // No audio files: a small Web Audio synth plays each sound from a score, notes on a voice or two. RINGTONES ring a call
 // in, round and round until it is answered, declined or missed: each is TEN SECONDS made to run straight back into its
-// own start (Josh, 13 Oct 2026), so it plays on with no gap at the seam. ALERTS are the message tone and the
+// own start, so it plays on with no gap at the seam. ALERTS are the message tone and the
 // notification sound. Calling out, the caller hears RINGBACK (the line ringing) until it is answered. The SIM keeps which
 // ringtone, which tones and how loud (Settings → Sounds; whip_phone:settings:save), so they go wherever the SIM goes, and
 // the server sends them with each call and text it rings in, in case this page has not had the SIM's session yet.

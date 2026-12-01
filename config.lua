@@ -59,7 +59,7 @@ Config.Defaults = {
     soundVolume = 75,
 }
 
--- ---------------------------------------------------------------- numbers and SIM cards (Josh, 7 Oct 2026)
+-- ---------------------------------------------------------------- numbers and SIM cards
 -- A number belongs to a character. A SIM card carries one: put it in any phone and you call and text as
 -- that number, with its contacts and messages. A SIM bought in a shop gets a new number for its buyer;
 -- one made for nobody (a stash, a reward) gets one for whoever first puts it in a phone.

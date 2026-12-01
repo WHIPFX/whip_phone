@@ -1,8 +1,8 @@
 # whip_phone: the framework contract
 
-This is every request the phone's core and built-in modules make, and every push they listen for. **whip_phone answers them itself** (Josh, 7 Oct 2026). It keeps its own tables, made and migrated by `server/schema.lua` when it starts. The handlers are in `server/contract.lua` (session, settings, contacts, messages, the SIM page), `server/calls.lua` (calls and Recents) and `server/blocks.lua` (the block list). It is the one whip satellite that talks to the database directly; everything else goes through whip_core's exports.
+This is every request the phone's core and built-in modules make, and every push they listen for. **whip_phone answers them itself**. It keeps its own tables, made and migrated by `server/schema.lua` when it starts. The handlers are in `server/contract.lua` (session, settings, contacts, messages, the SIM page), `server/calls.lua` (calls and Recents) and `server/blocks.lua` (the block list). It is the one whip satellite that talks to the database directly; everything else goes through whip_core's exports.
 
-## Numbers and SIM cards (Josh, 7 Oct 2026)
+## Numbers and SIM cards
 
 - **A number belongs to a character.** A character may own several, and may lock any of them (Settings > SIM). A locked number works in no phone.
 - **A SIM card carries one number.** Its metadata is `{ phoneNumber, owner }`.

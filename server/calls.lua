@@ -147,8 +147,8 @@ end
 AddEventHandler('playerDropped', function() hangUp(source, 'Call dropped') end)
 -- Logging out ends a call: the next character on this source must not inherit it.
 AddEventHandler('whip_core:player:logout', function(e) if type(e) == 'table' and e.source then hangUp(e.source, 'Call ended') end end)
--- DYING ENDS IT TOO (Josh, 16 Oct 2026: "for the phone, it's a hangup situation and close the phone"), ringing or
--- answered; the other side hears it end. The client closes the phone itself (client/main.lua).
+-- DYING ENDS IT TOO, ringing or answered; the other side hears it end. The client closes the phone itself
+-- (client/main.lua).
 AddEventHandler('whip_core:player:died', function(e) if type(e) == 'table' and e.source then hangUp(e.source, 'Call ended') end end)
 
 --- The phone or its SIM changed hands (anything moved in their pockets, the SIM tray): a call whose number they
@@ -387,7 +387,7 @@ Whip.register(function()
         -- row it leaves is marked, out of the callee's Recents.
         local blocked = Blocks.has(to, me)
         -- Down is unavailable: their phone is put away and they can neither answer nor decline, so it rang out its
-        -- whole ring for nothing (audit 20, PHN-4; Josh 16 Oct: a death hangs up and puts the phone away)
+        -- whole ring for nothing (audit 20, PHN-4: a death hangs up and puts the phone away)
         local calleeSheet = callee and exports.whip_core:GetPlayer(callee)
         if not callee or (calleeSheet and calleeSheet.isDead) then
             recordMissed(me, to, 'unavailable', blocked)
@@ -513,7 +513,7 @@ Whip.register(function()
     cb('whip_phone:phone:dtmf', LIGHT, function() return true end)
 
     -- ---------------------------------------------------------------- invites that ring like a call
-    -- Josh, 8 Oct 2026: a Director job invite arrives on the phone like an incoming call, Accept / Decline, when the
+    -- A Director job invite arrives on the phone like an incoming call, Accept / Decline, when the
     -- player carries a phone that can be used; whip_core asks on screen otherwise (whip_core server/ask.lua,
     -- channels). The question, its clock and its answer stay whip_core's: this shows it (the 'invite' push, the
     -- Phone module's call screen) and hands the answer back (AnswerAsk). A question whip_core gives up on takes the

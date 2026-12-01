@@ -52,7 +52,7 @@ end
 --- script is a path inside the calling resource (list it in that resource's files{}); ns prefixes the callback names
 --- its requests use (defaults to the resource name). Call it again after whip_phone restarts (onResourceStart).
 ---
---- A RESOURCE MANAGES ONLY ITS OWN APPS (Josh, 8 Oct 2026; audit 10, DX-2 — whip's registry rule): an id another
+--- A RESOURCE MANAGES ONLY ITS OWN APPS (audit 10, DX-2 — whip's registry rule): an id another
 --- running resource registered is refused, naming it; the same resource registering again replaces its own; a
 --- stopped resource's apps go (onResourceStop below). UnregisterModule takes away only the caller's own.
 exports('RegisterModule', function(def)
@@ -111,9 +111,8 @@ AddEventHandler('whip_core:devtools:modeChanged', function(e)
 end)
 
 -- ---------------------------------------------------------------- the voice system (the sound of calls)
--- While no voice system runs (whip_voice, or another voice resource: whip_core says), the
--- phone shows Config.VoiceDownText over everything, and cannot be used (Josh, 7 Oct 2026). Back the moment one
--- starts again.
+-- While no voice system runs (whip_voice, or another voice resource: whip_core says), the phone shows
+-- Config.VoiceDownText over everything, and cannot be used. Back the moment one starts again.
 local function voiceState()
     nui({ type = 'status', voiceDown = not Whip.voiceSystem(), voiceDownText = Config.VoiceDownText })
 end
@@ -121,9 +120,9 @@ AddEventHandler('whip_core:voice:systemChanged', voiceState)
 
 -- ---------------------------------------------------------------- focus, open, close
 -- The focus and a controller: whip's pad reader for screens (Whip.padScreen). No mouse cursor while a pad drives the
--- phone (Josh, 7 Oct 2026); the mouse brings it back. The page gets the commands its keys use (os.command: up down
--- left right a b x y lb rb menu); A's release too, for hold actions. Game input is kept with the mouse as well, so the
--- player walks with the phone out — the stick is theirs, not the phone's.
+-- phone; the mouse brings it back. The page gets the commands its keys use (os.command: up down left right a b x y
+-- lb rb menu); A's release too, for hold actions. Game input is kept with the mouse as well, so the player walks with
+-- the phone out — the stick is theirs, not the phone's.
 -- The D-pad's and RB's releases go too, and a held D-pad's repeats say so (rep): an app that reads the buttons
 -- itself (a skill check game) steps a held direction at its own pace, the same on a pad as on a keyboard.
 local screen = Whip.padScreen({
@@ -138,8 +137,8 @@ local screen = Whip.padScreen({
 })
 
 -- IN HAND WHILE IT IS OUT (Config.Emotes): the phone held to read and type, swapped for a tablet when it unfolds
--- (Josh, 12 Oct 2026) and back when it folds. An emote the player was already in (sitting, leaning...) is left
--- alone, and so is one they ended or changed themselves: only ours is swapped or stopped.
+-- and back when it folds. An emote the player was already in (sitting, leaning...) is left alone, and so is one
+-- they ended or changed themselves: only ours is swapped or stopped.
 local ours = false   -- the hands are the phone's: nothing else was playing when it came out, and the player kept it so
 local held = nil     -- the emote we started, while it is still playing
 
@@ -160,9 +159,9 @@ local function inHand(mode, starting)
         Whip.core:CancelEmote()   -- ours, still playing (checked above)
         held = nil
     elseif held or not now then
-        -- COMING OUT OVER A DRAWN GUN, IT IS PUT AWAY FIRST (Josh, 16 Oct 2026): whip_core's FreeHands asks whatever
-        -- holds the hands (whip_gunny holsters, with its animation) and waits for it; the phone emote, refused
-        -- while armed, then plays. Only as the phone comes out: unfolding to a tablet keeps what is in the hands.
+        -- COMING OUT OVER A DRAWN GUN, IT IS PUT AWAY FIRST: whip_core's FreeHands asks whatever holds the hands
+        -- (whip_gunny holsters, with its animation) and waits for it; the phone emote, refused while armed,
+        -- then plays. Only as the phone comes out: unfolding to a tablet keeps what is in the hands.
         if starting then
             Whip.core:FreeHands()
             -- FreeHands waits for the holster: the phone put away meanwhile (a check called off, a death, the key
@@ -177,10 +176,10 @@ end
 
 local blockWarned = false     -- Config.BlockControls refused: said once per session (setOpen)
 
--- PUT AWAY BY WHAT HAPPENS TO YOU (Josh, 3 Nov 2026): the phone listens for what puts it away (a death, a logout,
--- being knocked down, whip_core going) rather than checking for them again before it opens, which would hold the open
--- up. Each of those runs closePhone, which bumps this: an open still waiting for the server's session when one came
--- sees it changed and does not come out (audit 20, PHN-3).
+-- PUT AWAY BY WHAT HAPPENS TO YOU: the phone listens for what puts it away (a death, a logout, being knocked down,
+-- whip_core going) rather than checking for them again before it opens, which would hold the open up. Each of those
+-- runs closePhone, which bumps this: an open still waiting for the server's session when one came sees it changed and
+-- does not come out (audit 20, PHN-3).
 local putAway = 0
 local closePhone   -- (below)
 
@@ -209,8 +208,8 @@ local function setOpen(on, mode)
     if on then watchKnockedDown() end
     if on then screen:open() else screen:close() end
     if on then
-        -- Chat and prompts make way. THE HUD STAYS (keepHud, Josh 7 Nov 2026): the status HUD, the minimap and the
-        -- vehicle dial stay up while the phone is used, and the dial moves out of the phone's way (SetScreenArea, 'area').
+        -- Chat and prompts make way. THE HUD STAYS (keepHud): the status HUD, the minimap and the vehicle dial stay
+        -- up while the phone is used, and the dial moves out of the phone's way (SetScreenArea, 'area').
         Whip.core:SetScreenOpen(true, 'phone', { keepHud = true })
         -- and Start / Esc (199, 200): the pause menu stays shut while the phone is up, and naming 200 tells whip the
         -- phone owns Esc (audit 10, DX-3: this was a DisableControlAction loop of its own in client/controller.lua)
@@ -254,7 +253,7 @@ local function sendSession(session, force)
     if force or key ~= sentSession then sentSession = key; nui({ type = 'session', session = session }) end
 end
 
---- Used from the inventory: the inventory makes way, so the phone is not drawn over it (Josh, 12 Oct 2026).
+--- Used from the inventory: the inventory makes way, so the phone is not drawn over it.
 local function inventoryAway()
     if Whip.core:IsInventoryOpen() == true then Whip.core:CloseInventory() end
 end
@@ -263,8 +262,8 @@ end
 --- fromItem: opened by Use on a phone (whip_phone server/items.lua): that phone, not the first.
 local function openPhone(mode, fromItem)
     mode = mode == 'tablet' and 'tablet' or 'phone'
-    -- NOT WHILE DOWN (Josh, 16 Oct 2026: a death hangs up and puts the phone away). The key mapping fires through the
-    -- death's control lock; the server refuses a dead player's session too, but not every server requires one.
+    -- NOT WHILE DOWN (a death hangs up and puts the phone away). The key mapping fires through the death's control
+    -- lock; the server refuses a dead player's session too, but not every server requires one.
     if Whip.core:IsPlayerDead() == true then
         Whip.core:Notify("You can't use your phone right now", 'error')
         return false
@@ -394,8 +393,8 @@ exports('IsHeld', function() return forced ~= nil end)
 -- Director's Skill Check card) and this plays it on the phone. The server half checks they have a phone first.
 for _, g in ipairs(PhoneSkillGames.list()) do
     Whip.skillCheckGame(g.id, {
-        -- A client script's SkillCheck({ game }) asks here (the server's asks server/skillgames.lua): no phone, no game
-        -- (Josh, 31 Oct). From what this game already knows of the pockets: it must not wait.
+        -- A client script's SkillCheck({ game }) asks here (the server's asks server/skillgames.lua): no phone, no
+        -- game. From what this game already knows of the pockets: it must not wait.
         canStart = function()
             if (tonumber(Whip.core:GetItemCount('phone')) or 0) > 0 then return true end
             return false, Config.SkillGameNoPhone or 'You need a phone!'
@@ -464,9 +463,9 @@ end, false)
 RegisterCommand('-whip_phone', function() end, false)
 RegisterKeyMapping('+whip_phone', 'Phone: open / close', 'keyboard', Config.OpenKey)
 
--- ANSWER / DECLINE A CALL FROM A KEY (Josh, 7 Nov 2026), with the phone out or put away. Players change them in GTA's
--- Settings > Key Bindings > FiveM. The page does it, as its Answer and Decline buttons do (html/modules/phone,
--- on.callKey), and only to a call ringing in: any other time the key does nothing.
+-- ANSWER / DECLINE A CALL FROM A KEY, with the phone out or put away. Players change them in GTA's Settings > Key
+-- Bindings > FiveM. The page does it, as its Answer and Decline buttons do (html/modules/phone, on.callKey), and only
+-- to a call ringing in: any other time the key does nothing.
 local function callKey(which)
     -- Typing in chat or another UI has the keys; the phone's own focus is not that (its typing keeps the keys anyway)
     if not open and Whip.core:IsGameInputFree() == false then return end
@@ -600,9 +599,9 @@ RegisterNUICallback('callVolume', function(data, cb)
 end)
 
 -- WHERE THE PHONE WILL SIT (html/core/duo.js #area), as fractions of the screen, or nil when it is out of sight: its
--- notifications peeking up, the phone, the tablet. whip_core's HUD makes room for it (SetScreenArea: the vehicle dial moves
--- up over the notifications, or left beside the phone; Josh, 7 Nov 2026). Kept, so a whip_core that comes back
--- (Whip.register below) hears it again.
+-- notifications peeking up, the phone, the tablet. whip_core's HUD makes room for it (SetScreenArea: the vehicle dial
+-- moves up over the notifications, or left beside the phone). Kept, so a whip_core that comes back (Whip.register
+-- below) hears it again.
 local area = nil
 local function sendArea()
     Whip.core:SetScreenArea(area or false, 'phone')
@@ -680,7 +679,6 @@ AddEventHandler('whip_core:player:logout', function()
     sentSession = nil
 end)
 
--- A DEATH PUTS IT AWAY (Josh, 16 Oct 2026: "when you die, close the phone if open, and end the call"). The server
--- hangs the call up (server/calls.lua); this takes the phone off the screen, with its focus and its control block —
--- which also kept the death screen's hide key from working.
+-- A DEATH PUTS IT AWAY AND ENDS THE CALL: the server hangs the call up (server/calls.lua); this takes the phone off
+-- the screen, with its focus and its control block — which also kept the death screen's hide key from working.
 AddEventHandler('whip_core:player:died', closePhone)

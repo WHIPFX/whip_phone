@@ -1,15 +1,15 @@
 // Settings: wallpaper, sounds, Do Not Disturb, the SIM, installed apps and About. The values live in the OS
 // (app.settings) and the OS hands them to the framework to save (whip_phone:settings:save); they come back with the
 // session. Delete this folder and the phone keeps its defaults (or whatever the framework sends).
-// NO LAYOUT CHOICE (Josh, 12 Oct 2026): it follows the input on its own. Picking Mouse & keyboard with a controller in
-// hand left a pad player unable to work the phone at all.
-// SOUNDS (Josh, 12 Oct 2026): the ringtone, the message tone, the notification sound and the volume, the SIM's (they go
-// where it goes). Picking one plays it.
-// CALL VOLUME (Josh, 25 Oct 2026): how loud the other side of a call is. Not the SIM's: the voice system's "Phone call
-// volume" on this PC (the pause menu's Server Settings), read and changed through app.callVolume, so the two are one.
-// MY CARD (Josh, 25 Oct 2026): the profile at the top opens the number's contact card: the name this phone shows as
-// yours, and a profile picture (a Fivemanage link) framed by hand (dragged, zoomed: kit.frameStyle). The people who
-// have the number saved see the picture (server/card.lua). Only the number's owner changes it.
+// NO LAYOUT CHOICE: it follows the input on its own. Picking Mouse & keyboard with a controller in hand left a pad
+// player unable to work the phone at all.
+// SOUNDS: the ringtone, the message tone, the notification sound and the volume, the SIM's (they go where it goes).
+// Picking one plays it.
+// CALL VOLUME: how loud the other side of a call is. Not the SIM's: the voice system's "Phone call volume" on this
+// PC (the pause menu's Server Settings), read and changed through app.callVolume, so the two are one.
+// MY CARD: the profile at the top opens the number's contact card: the name this phone shows as yours, and a
+// profile picture (a Fivemanage link) framed by hand (dragged, zoomed: kit.frameStyle). The people who have the
+// number saved see the picture (server/card.lua). Only the number's owner changes it.
 // BLOCKED NUMBERS (14 Nov 2026): the SIM's block list (app.blocks, whip_phone/server/blocks.lua), each number unblocked
 // from here. Numbers are blocked from their conversation in Messages, or their page in Phone.
 (() => {
@@ -88,10 +88,10 @@
         chev: false, hint: 'Choose' })), { inset: 14, footer: 'Picking one plays it.' });
     }
     if (p === 'sim') {
-      // THE SIM IN THIS PHONE, AND THE NUMBERS YOU OWN (Josh, 7 Oct 2026): a SIM works in any phone; a number
-      // its owner locks works in none. The list is the character's own, whatever SIM is in.
-      // ONLY ITS OWNER LOCKS A SIM (Josh, 12 Oct 2026): the one in this phone carries its lock here, live for its
-      // owner and greyed out for anyone else holding it, a stolen phone's thief (the server refuses them anyway).
+      // THE SIM IN THIS PHONE, AND THE NUMBERS YOU OWN: a SIM works in any phone; a number its owner locks works in
+      // none. The list is the character's own, whatever SIM is in.
+      // ONLY ITS OWNER LOCKS A SIM: the one in this phone carries its lock here, live for its owner and greyed out
+      // for anyone else holding it, a stolen phone's thief (the server refuses them anyway).
       const st = app.state.sim, cur = st && st.current;
       const lockRow = (number, locked, sub) => K.row({ icon: I.lock, label: K.fmtNumber(number), chev: false, toggle: !!locked, sub,
         act: 'lock', d: { number, locked: locked ? '0' : '1' }, hint: locked ? 'Unlock' : 'Lock' });

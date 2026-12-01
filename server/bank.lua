@@ -1,10 +1,10 @@
--- The Bank app's server side (Josh, 8 Oct 2026: whip_core's old Banking app, rebuilt as a phone module). Requests
+-- The Bank app's server side (whip_core's old Banking app, rebuilt as a phone module). Requests
 -- `whip_phone:bank:*`, answered from whip_core's bank exports, called AS THE PLAYER (`source`): every rule is the
 -- bank's own, so what it allows here it allows anywhere (transfers need withdraw, sharing checks the sharer, closing
 -- checks the owner, the account limit is its setting).
 --
--- WHOSE BANK: the character holding the phone, whatever SIM is in it (Josh, 7 Oct 2026: "if I have someone else's
--- sim, but open the bank app, it's my bank").
+-- WHOSE BANK: the character holding the phone, whatever SIM is in it. With someone else's SIM in, the Bank app still
+-- opens your own bank.
 --
 -- LIVE: a player who asked for their accounts is watching them, while the Bank app is in front of them. A deposit,
 -- withdrawal or transfer on one of those accounts tells their phone to read them again. Leaving the app or putting the
@@ -101,7 +101,7 @@ local function closable(r)
 end
 
 -- ---------------------------------------------------------------- invites
---- ADDING SOMEONE TO AN ACCOUNT IS AN INVITE THEY ACCEPT (Josh, 8 Oct 2026; audit 9, NEW-2). A typed character ID
+--- ADDING SOMEONE TO AN ACCOUNT IS AN INVITE THEY ACCEPT (audit 9, NEW-2). A typed character ID
 --- used to go straight onto the account, and the access list then named whoever it was: a way round the name rule
 --- (any ID to a full name, then unshare). Now nobody is on an account until they say yes on their own phone. Their
 --- phone shows the invite (who from, which account, what they may do); declined, the sender's phone says "Invite
@@ -113,10 +113,10 @@ local INVITES_PER_ACCOUNT = 10
 --- [id] = { id, accountId, label, role, fromCharId, fromName, toCharId, toName (nil: the sender may not see it), at }
 local invites, inviteSeq = {}, 0
 
---- AFTER A TAKE-BACK OR A DECLINE, THE SAME SENDER WAITS BEFORE INVITING THE SAME PERSON AGAIN (Josh, 8 Oct 2026; audit
---- 10, SEC-2). The rate limit slows a sender down but did not stop invite, take back, invite again: a capsule on the
---- other player's phone twice a second for as long as anyone liked. Any account: cycling five is the same person
---- asked. [fromCharId .. ':' .. toCharId] = when the last invite between them was taken back or declined.
+--- AFTER A TAKE-BACK OR A DECLINE, THE SAME SENDER WAITS BEFORE INVITING THE SAME PERSON AGAIN (audit 10, SEC-2).
+--- The rate limit slows a sender down but did not stop invite, take back, invite again: a capsule on the other
+--- player's phone twice a second for as long as anyone liked. Any account: cycling five is the same person asked.
+--- [fromCharId .. ':' .. toCharId] = when the last invite between them was taken back or declined.
 local AGAIN_S = 10
 local endedAt = {}
 
