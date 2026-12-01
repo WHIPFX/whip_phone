@@ -40,7 +40,7 @@
    * A call shows one of two ways (c.full):
    * - capsule: the phone is put away, the player is in an app, or the call screen was hidden (B, or its Hide
    *   button). One capsule for the whole call: Decline / Answer while it rings in, then its time (or "Calling…")
-   *   with Speaker and End call (Josh, 12 Oct 2026). Up until the call is over.
+   *   with Speaker and End call. Up until the call is over.
    * - full screen: the call screen. Calls you make start on it; an incoming one takes the home or lock screen, or
    *   comes up when the phone is taken out. Tapping the capsule brings it back.
    */
@@ -50,8 +50,8 @@
     return c.state === 'incoming' ? 'Incoming call' : c.state === 'dialing' ? 'Calling…' : c.state === 'ringing' ? 'Ringing…'
       : c.state === 'connecting' ? 'Connecting…' : c.state === 'active' ? K.fmtDuration((Date.now() - c.since) / 1000) : c.reason || 'Call ended';
   }
-  /** THE CALL'S SOUND (Josh, 12 Oct 2026): the SIM's ringtone while a call rings in, the line ringing while one you
-   *  made rings at the other end, and quiet otherwise. Asked at every change of the call (capsule, finish). */
+  /** THE CALL'S SOUND: the SIM's ringtone while a call rings in, the line ringing while one you made rings at the
+   *  other end, and quiet otherwise. Asked at every change of the call (capsule, finish). */
   function callSound(app) {
     const c = app.state.call;
     app.ring(!c ? null : c.state === 'incoming' ? 'ring' : c.state === 'ringing' ? 'back' : null);
@@ -70,9 +70,9 @@
       tap: { act: 'showCall', label: 'Show call' }, actions, ...picOf(app, c.number),
     });
   }
-  /** THE CALLER'S PICTURE (Josh, 25 Oct 2026): a saved contact's picture, framed as its owner framed it, shows in place
-   *  of the call icon (the capsule, a missed call, Recents); a contact without one, or a number not saved, keeps the
-   *  icon. { pic, frame } */
+  /** THE CALLER'S PICTURE: a saved contact's picture, framed as its owner framed it, shows in place of the call icon
+   *  (the capsule, a missed call, Recents); a contact without one, or a number not saved, keeps the icon.
+   *  { pic, frame } */
   const picOf = (app, number) => { const c = app.contacts.find(number) || {}; return { pic: c.picture || '', frame: c.pictureFrame || null }; };
   /** full screen for this call; a put-away phone comes up to show it (and drops again when the call is over) */
   function showFull(app) {
@@ -103,7 +103,7 @@
     loadRecents(app);
   }
   /**
-   * AN INVITE IS A YES / NO NOTIFICATION THAT STAYS UNTIL IT IS ANSWERED (Josh, 8-9 Oct 2026): whip_core's yes/no
+   * AN INVITE IS A YES / NO NOTIFICATION THAT STAYS UNTIL IT IS ANSWERED: whip_core's yes/no
    * questions sent to the phone (the Director's job invite, server/calls.lua's 'phone' ask channel) show as one
    * generic capsule — a '?' for its icon, a cross and a tick for its buttons (the question's own words as their
    * labels), shown through Do Not Disturb, since an unseen one would only run out — and nothing else: not a call's
@@ -169,11 +169,11 @@
     if (c.id == null && d.callId != null && c.state === 'dialing') c.id = d.callId;   // the push beat dial()'s answer
     if (d.callId != null && c.id != null && String(d.callId) !== String(c.id)) return;
     // 'ringing' is the caller's news (it rings at the other end). The one being called hears it too, and an incoming
-    // call turned into "Ringing…" could no longer be answered (Josh, 12 Oct 2026).
+    // call turned into "Ringing…" could no longer be answered.
     if (d.state === 'ringing') { if (c.state === 'dialing') c.state = 'ringing'; }
     // Timed from THIS PC's clock, from the moment the call is up here. The server's startedAt is its own clock: a PC a
-    // few seconds behind the server's showed 0:00 that long while the call talked, then counted from 0 (Josh, 7 Nov
-    // 2026). Told twice (the push and the answer), the first one starts it.
+    // few seconds behind the server's showed 0:00 that long while the call talked, then counted from 0. Told twice
+    // (the push and the answer), the first one starts it.
     else if (d.state === 'active') { if (c.state !== 'active') c.since = Date.now(); c.state = 'active'; startTick(app); }
     else if (ENDED[d.state] || d.state === 'ended') { finish(app, d.reason || ENDED[d.state]); return; }
     capsule(app);   // a hidden call's capsule follows it
@@ -477,8 +477,8 @@
       async answer(app, d, el) {
         const c = app.state.call;
         if (!c || c.state !== 'incoming') return;
-        // From the capsule it stays the capsule, now the call's (Josh, 12 Oct 2026); from the call screen, the screen;
-        // from the answer key (on.callKey, no button), wherever the call is now.
+        // From the capsule it stays the capsule, now the call's; from the call screen, the screen; from the answer key
+        // (on.callKey, no button), wherever the call is now.
         const inCapsule = el ? !!el.closest('.banner') : !c.full;
         c.state = 'connecting';
         if (inCapsule) capsule(app); else showFull(app);
@@ -521,7 +521,7 @@
       /** { callId, state: ringing | active | ended | declined | busy | unavailable | missed, startedAt?, reason? } */
       state(app, d = {}) { applyState(app, d); },
       /** { key: 'answer' | 'decline' } the player's key for it (client/main.lua: "Phone: answer a call" / "Phone: decline
-       *  a call" in GTA's key bindings, Josh 7 Nov 2026): what the buttons do, to a call ringing in only */
+       *  a call" in GTA's key bindings): what the buttons do, to a call ringing in only */
       callKey(app, d = {}) {
         const c = app.state.call;
         if (!c || c.state !== 'incoming') return;

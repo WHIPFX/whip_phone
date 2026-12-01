@@ -249,7 +249,7 @@ export class PhoneOS {
     this.modCss = {};
     this.contacts = new Contacts(this);
     this.blocks = new Blocks(this);
-    // The ringtone, the tones and the volume (sounds.js), the SIM's like its wallpaper (Josh, 12 Oct 2026).
+    // The ringtone, the tones and the volume (sounds.js), the SIM's like its wallpaper.
     this.sounds = new PhoneSounds();
     this.settingsApi = {
       get: (k) => (SOUND_KEYS.includes(k) ? this.sounds.prefs[k] : this.s[k]),

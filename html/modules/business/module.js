@@ -184,7 +184,7 @@
     const s = app.state, R = s.ranks[s.open], f = s.form;
     if (!R || !f) return K.empty({ title: 'Loading…' });
     const top = f.level >= 100;
-    // NEVER MORE THAN YOU HAVE (Josh, 8 Oct 2026): below level 100, a permission your own rank lacks can't be switched
+    // NEVER MORE THAN YOU HAVE: below level 100, a permission your own rank lacks can't be switched
     // on (one a superior gave this rank can still be taken away), and the business account goes no higher than yours
     const have = R.have || { perms: {}, bank: 'none' }, boss = (+R.level || 0) >= 100;
     const lacks = (key) => !boss && !have.perms[key] && !f.had[key];

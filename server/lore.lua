@@ -241,7 +241,7 @@ Whip.card('phone.call', {
     },
     -- The ring (Config.RingSeconds), the recording (the voice bot's maxSeconds at most) and room to spare.
     timeout = 300,
-    -- RUNS IN A BUILDER'S TEST TOO (Josh, 25 Oct 2026: testing a scenario should ring), sandboxed: only the one
+    -- RUNS IN A BUILDER'S TEST TOO (testing a scenario should ring), sandboxed: only the one
     -- testing is rung. A call changes nothing kept but its Recents row.
     test = 'run',
     testSays = 'Would phone {who} as {lore}, playing {recording}',

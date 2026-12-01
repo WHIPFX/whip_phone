@@ -1,5 +1,5 @@
 -- whip_phone's tables: made, and brought up to date, when it starts. whip_phone talks to the database
--- itself (Josh, 7 Oct 2026), the one satellite that does; everything else it needs from whip goes
+-- itself, the one satellite that does; everything else it needs from whip goes
 -- through whip_core's exports.
 --
 --   phone_numbers   every number: which character owns it, whether its owner locked it, and what else the

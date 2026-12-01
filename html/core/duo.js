@@ -226,8 +226,8 @@ export class DuoViewer {
   #emit() { this.onChange?.(this.o, this.state); }
   /** WHERE THE DEVICE WILL SIT once still, as fractions of the screen ({ left, top, right, bottom }), or null when it
    *  is out of sight: the phone in its corner, its notifications peeking up from the bottom edge, or the tablet. The
-   *  page hands it to Lua, and whip_core's HUD makes room for it (its vehicle dial moves up or left: SetScreenArea, Josh
-   *  7 Nov 2026). Reported when it changes, not per frame, as the move starts: the HUD eases over in step. */
+   *  page hands it to Lua, and whip_core's HUD makes room for it (its vehicle dial moves up or left: SetScreenArea).
+   *  Reported when it changes, not per frame, as the move starts: the HUD eases over in step. */
   #area() {
     if (this.hidden && !this.peekN) return null;
     const { w, h } = this.view, o = this.hidden ? 0 : this.aim;
@@ -362,7 +362,7 @@ export class DuoViewer {
   }
   #tiltTarget() {
     if (!this.tiltAmount || this.hidden) return { x: 0, y: 0 };
-    // NO LEAN ON THE TABLET (Josh, 8 Oct 2026: it looked low resolution). Leaning makes the live screen's homography a
+    // NO LEAN ON THE TABLET (it looked low resolution). Leaning makes the live screen's homography a
     // perspective matrix3d, which Chromium draws as a texture with perspective, and text in it goes soft; flat, it is a
     // plain matrix and drawn crisp. The tablet is for reading, so it sits flat; the folded phone keeps its lean.
     if (this.o > 0.5) return { x: 0, y: 0 };

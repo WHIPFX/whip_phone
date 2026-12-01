@@ -19,7 +19,7 @@ client_scripts {
 }
 
 server_scripts {
-    '@oxmysql/lib/MySQL.lua', -- whip_phone keeps its own tables (Josh, 7 Oct 2026)
+    '@oxmysql/lib/MySQL.lua', -- whip_phone keeps its own tables
     -- whip_core's guard on that MySQL (audit 10, INV-8): a database that does not answer becomes an error after a
     -- limit instead of a wait for ever. Right after MySQL.lua, before anything uses it.
     '@whip_core/server/db_guard.lua',

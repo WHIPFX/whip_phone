@@ -1,8 +1,8 @@
-// The Duo screens' wallpapers: COLOURFUL GRADIENTS (Josh, 13 Oct 2026: "colourful gradients rather than detailed photos";
-// they were painted skies, mountains, dunes and skylines). Each is a base blend with soft glows of colour over it, and a
-// faint grain so the big gradient never shows bands. The layers still cover the same world rectangle (aspect = the inner
-// display's) so the fold zooms them at different depths: the gradient is the far layer (sky), a glow or two the near
-// one (dune), which keeps a little depth as the phone opens.
+// The Duo screens' wallpapers: COLOURFUL GRADIENTS rather than detailed photos (they were painted skies, mountains,
+// dunes and skylines). Each is a base blend with soft glows of colour over it, and a faint grain so the big gradient
+// never shows bands. The layers still cover the same world rectangle (aspect = the inner display's) so the fold zooms
+// them at different depths: the gradient is the far layer (sky), a glow or two the near one (dune), which keeps a
+// little depth as the phone opens.
 export const ASPECT = 0.1628 / 0.1148;          // inner display width / height (duo_build.py: 2*(W-B_IN) / 2*(H/2-B_IN))
 export const LAYER_W = 2048, LAYER_H = Math.round(LAYER_W / ASPECT);
 
