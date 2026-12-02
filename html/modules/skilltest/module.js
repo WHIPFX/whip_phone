@@ -1,19 +1,33 @@
 // The Skill Check Tester: a developer app (Config.DeveloperApps: only while developer mode is on in /w). Pick a skill
-// check (whip's sweet spot or one of the phone's games) and a level, change its numbers, and play it.
+// check (one of whip's own three, or one of the phone's games) and a level, change its numbers, and play it.
 // TEST RUNS ONLY: the numbers changed here are the test's and are never saved. config.lua stays as
 // it is, and the app starts from it every time.
 //
 // The server says who may (server/skilltest.lua) and hands the test to Lua (client/main.lua), which plays it and pushes
-// the answer back here ('result'). The sweet spot needs the screen to itself: the phone goes away while it plays and
+// the answer back here ('result'). whip's own need the screen to themselves: the phone goes away while one plays and
 // comes back out with the answer. A phone game plays on the phone, and this app is back when it ends.
 (() => {
   const { kit: K } = window.WhipPhone;
   const LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];
   const LEVEL_NAME = Object.fromEntries(LEVELS);
-  const SWEETSPOT = { key: 'sweetspot', name: 'Sweet spot', goal: 'Slide the pick to the spot hidden in the blue and hold it there until it fills. Go slowly in the blue, or it snaps. Mouse or right stick.', enabled: true };
 
   // A bar with a pick standing across it.
   const GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="10" width="19" height="4" rx="2" opacity=".35"/><path d="M15 10.5v3" opacity=".6"/><path d="M9 5.5v13"/></svg>';
+  // Three pins in their chambers, the middle one lifted.
+  const PINS_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3.5" width="4" height="17" rx="2" opacity=".35"/><rect x="10" y="3.5" width="4" height="17" rx="2" opacity=".35"/><rect x="17" y="3.5" width="4" height="17" rx="2" opacity=".35"/><path d="M5 15.5v2.5M12 7v3M19 15.5v2.5"/></svg>';
+  // A wire bending from one end to the other.
+  const WIRE_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15c3-9 6-9 8-3s5 6 8-3"/><circle cx="4" cy="15" r="1.6" fill="currentColor"/><circle cx="20" cy="9" r="1.6" fill="currentColor" opacity=".5"/></svg>';
+
+  // whip's own three (whip_core: shared/skillcheck.lua). `every`: the numbers every level of it shares.
+  const OWN = {
+    sweetspot: { key: 'sweetspot', name: 'Sweet spot', icon: GLYPH, enabled: true,
+      goal: 'Slide the pick to the spot hidden in the blue and hold it there until it fills. Go slowly in the blue, or it snaps. Mouse or right stick.' },
+    pins: { key: 'pins', name: 'Pins', icon: PINS_GLYPH, enabled: true,
+      goal: 'Lift each pin into its blue band and hold it there until it fills. Past the band is a fail. Mouse up or right stick.' },
+    wire: { key: 'wire', name: 'Wire', icon: WIRE_GLYPH, enabled: true,
+      goal: 'Steer the dot along each wire to its end. Rubbing the edges heats the wire, and too much shorts it. Mouse or right stick.' },
+  };
+  const isOwn = (key) => Object.prototype.hasOwnProperty.call(OWN, key);
   const PAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 12h4M9 10v4"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="17.5" cy="13" r="1" fill="currentColor"/></svg>';
   const PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
   const MINUS = '<svg viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -22,9 +36,10 @@
 
   // ---------- the numbers each check has: what config.lua calls them, what they do, and how far they go ----------
   // kind: int, num, bool, pick (opts), list (one number per item: Code Recall's rounds). min / max as the games clamp
-  // them (html/modules/skillcheck/module.js; the sweet spot: whip_core's shared/skillcheck.lua). def: when config.lua
-  // has none. every: the sweet spot's two that every level shares (Config.SkillCheckHoldMs / MouseSpeed).
+  // them (html/modules/skillcheck/module.js; whip's own: whip_core's shared/skillcheck.lua). def: when config.lua
+  // has none. every: whip's own's numbers that every level shares (Config.SkillCheckHoldMs / MouseSpeed).
   const CLOCK = { k: 'seconds', label: 'Clock', help: 'Running out is a fail', kind: 'int', min: 5, max: 120, step: 1, unit: ' s', def: 30 };
+  const MOUSE = { k: 'mouseSpeed', label: 'Mouse speed', help: '2 is twice as fast', kind: 'num', min: 0.1, max: 5, step: 0.1, unit: '×', def: 1, every: true };
   const FIELDS = {
     sweetspot: [
       { k: 'spots', label: 'Spots', help: 'How many spots to find', kind: 'int', min: 1, max: 20, step: 1, def: 4 },
@@ -33,7 +48,23 @@
       { k: 'narrowest', label: 'Narrowest spot', help: 'The last spot, of the bar', kind: 'num', min: 0.5, max: (d) => d.widest, step: 0.5, unit: '%', def: 5 },
       { k: 'msPerSpot', label: 'Time per spot', help: 'The clock is this times the spots', kind: 'int', min: 300, max: 5000, step: 50, unit: ' ms', def: 1450 },
       { k: 'holdMs', label: 'Fill time', help: 'How long the pick stays on a spot to fill it', kind: 'int', min: 20, max: 2000, step: 10, unit: ' ms', def: 300, every: true },
-      { k: 'mouseSpeed', label: 'Mouse speed', help: '2 is twice as fast', kind: 'num', min: 0.1, max: 5, step: 0.1, unit: '×', def: 1, every: true },
+      MOUSE,
+    ],
+    pins: [
+      { k: 'pins', label: 'Pins', help: 'How many to set', kind: 'int', min: 1, max: 8, step: 1, def: 4 },
+      { k: 'widest', label: 'Widest band', help: 'The first pin\'s, of how far a pin rises', kind: 'num', min: 3, max: 50, step: 1, unit: '%', def: 24 },
+      { k: 'narrowest', label: 'Narrowest band', help: 'The last pin\'s, of how far a pin rises', kind: 'num', min: 3, max: (d) => d.widest, step: 1, unit: '%', def: 12 },
+      { k: 'msPerPin', label: 'Time per pin', help: 'The clock is this times the pins', kind: 'int', min: 300, max: 5000, step: 50, unit: ' ms', def: 950 },
+      { k: 'holdMs', label: 'Fill time', help: 'How long a pin stays in its band to set', kind: 'int', min: 20, max: 2000, step: 10, unit: ' ms', def: 300, every: true },
+      MOUSE,
+    ],
+    wire: [
+      { k: 'wires', label: 'Wires', help: 'How many to follow', kind: 'int', min: 1, max: 6, step: 1, def: 2 },
+      { k: 'length', label: 'Length', help: 'Each wire\'s, in pixels at 1440p (the board is 260 wide)', kind: 'int', min: 230, max: 800, step: 10, unit: ' px', def: 380 },
+      { k: 'width', label: 'Width', help: 'Each wire\'s, in pixels at 1440p (the dot is 8 across)', kind: 'int', min: 14, max: 50, step: 1, unit: ' px', def: 27 },
+      { k: 'touchMs', label: 'Rubbing allowed', help: 'How long the dot may rub the edges before the wire shorts', kind: 'int', min: 100, max: 10000, step: 50, unit: ' ms', def: 900 },
+      { k: 'msPerWire', label: 'Time per wire', help: 'The clock is this times the wires', kind: 'int', min: 500, max: 20000, step: 100, unit: ' ms', def: 3800 },
+      MOUSE,
     ],
     bruteforce: [
       { k: 'reels', label: 'Reels', help: 'How many letters to lock', kind: 'int', min: 1, max: 8, step: 1, def: 6 },
@@ -117,16 +148,16 @@
     return (f.kind === 'num' ? v.toFixed(places(f.step)) : String(Math.round(v))) + (f.unit || '');
   }
 
-  /** the checks there are: the sweet spot, then the phone's games (on or off in config.lua) */
-  const checks = (s) => [SWEETSPOT, ...((s.cfg && s.cfg.games) || [])];
+  /** the checks there are: whip's own three, then the phone's games (on or off in config.lua) */
+  const checks = (s) => [OWN.sweetspot, OWN.pins, OWN.wire, ...((s.cfg && s.cfg.games) || [])];
   const checkOf = (s, key) => checks(s).find((c) => c.key === key) || null;
 
-  /** what config.lua has for a check's level (the sweet spot: as an admin may have changed it in /whip Config). The
-   *  sweet spot's two that every level shares are their own: `every`. */
+  /** what config.lua has for a check's level (whip's own: as an admin may have changed it in /whip Config). What every
+   *  level of one of whip's own shares is its own: `every`. */
   function baseOf(s, key, level, every) {
     const cfg = s.cfg || {};
-    if (key === 'sweetspot') {
-      const r = cfg.sweetspot || {};
+    if (isOwn(key)) {
+      const r = (cfg.own || {})[key] || {};
       if (every) return { holdMs: r.holdMs, mouseSpeed: r.mouseSpeed };
       return (r.difficulties || {})[level] || {};
     }
@@ -150,16 +181,18 @@
   const changed = (s, key, level, f) => { const h = holder(s, key, level, f); return !same(get(h.d, f.k), baseValue(f, h.base)); };
   const anyChanged = (s, key, level) => (FIELDS[key] || []).some((f) => changed(s, key, level, f));
 
-  /** what is sent to play: the level's numbers, with the sweet spot's shared two on them */
+  /** what is sent to play: the level's numbers, with what every level of one of whip's own shares on them */
   function testNumbers(s, key, level) {
     const d = copy(draftOf(s, key, level, false));
-    return key === 'sweetspot' ? { ...d, ...copy(draftOf(s, key, level, true)) } : d;
+    return isOwn(key) ? { ...d, ...copy(draftOf(s, key, level, true)) } : d;
   }
 
   /** after a change: what one number allows depends on another */
   function settle(key, d, k) {
     if (key === 'sweetspot') {
       if (d.widest > d.area) d.widest = d.area;
+      if (d.narrowest > d.widest) d.narrowest = d.widest;
+    } else if (key === 'pins') {
       if (d.narrowest > d.widest) d.narrowest = d.widest;
     } else if (key === 'override' && d.gapMs) {
       if (d.gapMs.max < d.gapMs.min) { if (k === 'gapMs.min') d.gapMs.max = d.gapMs.min; else d.gapMs.min = d.gapMs.max; }
@@ -170,6 +203,8 @@
   function clockOf(s, key, level) {
     const d = testNumbers(s, key, level);
     if (key === 'sweetspot') return `${d.spots} spots · ${(d.spots * d.msPerSpot / 1000).toFixed(1)} s on the clock`;
+    if (key === 'pins') return `${d.pins} pins · ${(d.pins * d.msPerPin / 1000).toFixed(1)} s on the clock`;
+    if (key === 'wire') return `${d.wires} wires · ${(d.wires * d.msPerWire / 1000).toFixed(1)} s on the clock`;
     if (key === 'override') {
       const gap = d.gapMs || {}, travel = clamp(Number(d.fallSeconds) || 1.5, 0.5, 5) * 1000;
       const ms = travel + 700 + clamp(Math.floor(Number(d.arrows) || 20), 1, 80) * clamp(Number(gap.max) || 760, 150, 4000) + 1600;
@@ -234,7 +269,7 @@
       `<div class="st-clock">${K.esc(clockOf(s, c.key, level))}${own ? ' · <i>your numbers</i>' : ''}</div>` +
       `${last ? resultLine(last) : ''}</div>` +
       K.list(fields.filter((f) => !f.every).flatMap((f) => rowsFor(s, c.key, level, f)), { header: `${LEVEL_NAME[level]} level`, inset: 14 }) +
-      (c.key === 'sweetspot' ? K.list(fields.filter((f) => f.every).flatMap((f) => rowsFor(s, c.key, level, f)), { header: 'Every level', inset: 14 }) : '') +
+      (isOwn(c.key) ? K.list(fields.filter((f) => f.every).flatMap((f) => rowsFor(s, c.key, level, f)), { header: 'Every level', inset: 14 }) : '') +
       (own ? `<div class="st-reset">${K.button({ label: 'Back to config.lua', act: 'reset', kind: 'gray', hint: 'Reset' })}</div>` : '') +
       `<div class="st-note">Your numbers are only for your tests. Nothing here is saved: config.lua stays as it is.</div>`;
   }
@@ -251,8 +286,8 @@
     const s = app.state;
     const rows = checks(s).map((c) => {
       const last = s.results.find((r) => r.game === c.key);
-      return K.row({ icon: c.key === 'sweetspot' ? GLYPH : PAD, label: c.name,
-        sub: c.enabled === false ? 'Off in config.lua' : c.key === 'sweetspot' ? 'whip\'s own' : 'On the phone',
+      return K.row({ icon: isOwn(c.key) ? OWN[c.key].icon : PAD, label: c.name,
+        sub: c.enabled === false ? 'Off in config.lua' : isOwn(c.key) ? 'whip\'s own' : 'On the phone',
         value: last ? (last.passed ? 'Passed' : 'Failed') : '', act: 'pick', d: { k: c.key }, sel: sel === c.key, hint: 'Open' });
     });
     return K.title('Skill Check Tester') + K.scroll(K.list(rows, { header: 'Pick one to test', inset: 58 }) + (withRecent ? recentList(s, 8) : ''));
@@ -393,7 +428,7 @@
     },
 
     on: {
-      // client/main.lua: { game, level, passed, why, ms, reason }. The phone came back out (the sweet spot) or the game let
+      // client/main.lua: { game, level, passed, why, ms, reason }. The phone came back out (whip's own) or the game let
       // go of it: this app shows the answer.
       result(app, d) {
         const s = app.state;

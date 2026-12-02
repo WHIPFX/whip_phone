@@ -8,6 +8,9 @@ local LIGHT = { rateLimit = 250, burst = 6 }
 local WRITE = { rateLimit = 500, burst = 3 }
 local LEVELS = { easy = true, medium = true, hard = true }
 local NOT_DEV = 'The Skill Check Tester is for developers: turn developer mode on in /w'
+-- whip_core's own skill checks (its shared/skillcheck.lua): played by whip_core, not on the phone.
+local OWN = { 'sweetspot', 'pins', 'wire' }
+local IS_OWN = { sweetspot = true, pins = true, wire = true }
 
 local function developer(source) return exports.whip_core:HasDevTools(source) == true end
 
@@ -29,20 +32,22 @@ local function plain(v, depth)
 end
 
 Whip.register(function()
-    -- -> { sweetspot = { holdMs, mouseSpeed, difficulties }, games = { { key, name, goal, enabled, levels }, ... } }:
-    -- the numbers each check plays with now (config.lua's, or whip_core's sweet spot as an admin changed it in /whip
-    -- Config)
+    -- -> { own = { sweetspot = { holdMs, mouseSpeed, difficulties }, pins = ..., wire = ... },
+    --      games = { { key, name, goal, enabled, levels }, ... } }:
+    -- the numbers each check plays with now (config.lua's, or whip_core's as an admin changed them in /whip Config)
     exports.whip_core:SecureCallback('whip_phone:skilltest:settings', PhoneSchema(LIGHT), function(source)
         if not developer(source) then return false, NOT_DEV end
-        return { sweetspot = exports.whip_core:GetSkillCheckSettings(), games = PhoneSkillGames.all() }
+        local own = {}
+        for _, id in ipairs(OWN) do own[id] = exports.whip_core:GetSkillCheckSettings(id) end
+        return { own = own, games = PhoneSkillGames.all() }
     end)
 
-    -- args = { game ('sweetspot' or a phone game's key), level, settings }: played on their client, which answers the
-    -- app with a push ('result')
+    -- args = { game (one of whip_core's own, or a phone game's key), level, settings }: played on their client, which
+    -- answers the app with a push ('result')
     exports.whip_core:SecureCallback('whip_phone:skilltest:run', PhoneSchema(WRITE), function(source, _, args)
         if not developer(source) then return false, NOT_DEV end
         args = type(args) == 'table' and args or {}
-        if args.game ~= 'sweetspot' and not PhoneSkillGames.info(args.game) then return false, 'There is no such skill check' end
+        if not IS_OWN[args.game] and not PhoneSkillGames.info(args.game) then return false, 'There is no such skill check' end
         if not LEVELS[args.level] then return false, 'Pick easy, medium or hard' end
         local settings = plain(args.settings, 1)
         if type(settings) ~= 'table' then return false, 'The test has no numbers' end

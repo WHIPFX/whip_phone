@@ -6,14 +6,21 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const digits = (n) => String(n ?? '').replace(/\D/g, '');
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-// The Skill Check Tester's numbers as the server sends them: whip_core's sweet spot (config.lua section 10) and
+// The Skill Check Tester's numbers as the server sends them: whip_core's own three (its config.lua section 10) and
 // whip_phone's Config.SkillGames, as config.lua has them.
-const SKILL_SWEETSPOT = {
-  holdMs: 300, mouseSpeed: 1.0, difficulties: {
+const SKILL_OWN = {
+  sweetspot: { game: 'sweetspot', label: 'Sweet spot', holdMs: 300, mouseSpeed: 1.0, difficulties: {
     easy: { spots: 3, area: 30, widest: 9, narrowest: 7, msPerSpot: 1650 },
     medium: { spots: 4, area: 27, widest: 7, narrowest: 5, msPerSpot: 1450 },
-    hard: { spots: 5, area: 24, widest: 5.5, narrowest: 3.5, msPerSpot: 1350 },
-  },
+    hard: { spots: 5, area: 24, widest: 5.5, narrowest: 3.5, msPerSpot: 1350 } } },
+  pins: { game: 'pins', label: 'Pins', holdMs: 300, mouseSpeed: 1.0, difficulties: {
+    easy: { pins: 3, widest: 30, narrowest: 18, msPerPin: 1100 },
+    medium: { pins: 4, widest: 24, narrowest: 12, msPerPin: 950 },
+    hard: { pins: 5, widest: 20, narrowest: 8, msPerPin: 820 } } },
+  wire: { game: 'wire', label: 'Wire', mouseSpeed: 1.0, difficulties: {
+    easy: { wires: 2, length: 300, width: 30, touchMs: 1200, msPerWire: 3200 },
+    medium: { wires: 2, length: 380, width: 27, touchMs: 900, msPerWire: 3800 },
+    hard: { wires: 2, length: 460, width: 24, touchMs: 600, msPerWire: 4600 } } },
 };
 const SKILL_GAMES = [
   { key: 'bruteforce', name: 'Brute Force', goal: 'Lock each reel when its letter is on the line.', enabled: true, levels: {
@@ -244,10 +251,10 @@ export function createMock({ modules = ['phone', 'messages', 'bank', 'business',
     },
     'whip_phone:blocks:remove': ({ number }) => { const n = digits(number); blocks = blocks.filter((b) => b.number !== n); return true; },
     // ---- the Skill Check Tester (server/skilltest.lua; a developer app): config.lua's numbers, and a test played as
-    // Lua plays it (client/main.lua): a phone game held on the phone, the sweet spot answered after a moment
-    'whip_phone:skilltest:settings': () => ({ sweetspot: SKILL_SWEETSPOT, games: SKILL_GAMES }),
+    // Lua plays it (client/main.lua): a phone game held on the phone, whip_core's own answered after a moment
+    'whip_phone:skilltest:settings': () => ({ own: SKILL_OWN, games: SKILL_GAMES }),
     'whip_phone:skilltest:run': ({ game, level, settings }) => {
-      if (game === 'sweetspot') {
+      if (SKILL_OWN[game]) {
         setTimeout(() => push('skilltest', 'result', { game, level, passed: Math.random() < 0.6, why: 'failed', ms: 2400 + Math.round(Math.random() * 3000) }), 1200);
         return true;
       }

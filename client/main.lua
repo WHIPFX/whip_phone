@@ -417,10 +417,11 @@ end
 -- html/modules/skilltest asks the server (server/skilltest.lua checks it is a developer), and the server hands the
 -- test here. TEST RUNS ONLY: it plays with the tester's numbers, never saved, and nothing hangs on
 -- the answer, which goes back to the app as a push ('result').
---   The sweet spot (whip_core's own): it takes no focus (whip_core reads the hands through the game) and will not
---   start over a screen that has it, so the phone is put away first, and comes back out with the answer.
+--   whip_core's own (the sweet spot, pins, the wire): it takes no focus (whip_core reads the hands through the game)
+--   and will not start over a screen that has it, so the phone is put away first, and comes back out with the answer.
 --   A phone game: it plays on the phone as any skill check does (held to it), and the tester is back when it ends.
 local testing = false
+local OWN_SKILL = { sweetspot = true, pins = true, wire = true }
 
 local function testAnswer(t, passed, why, ms, reason)
     nui({ type = 'push', module = 'skilltest', event = 'result', data = {
@@ -434,10 +435,10 @@ RegisterNetEvent('whip_phone:client:skilltest', function(t)
     if not (devOn and Whip.core:HasDevTools() == true) then return testAnswer(t, false, 'not a developer') end
     testing = true
     CreateThread(function()
-        if t.game == 'sweetspot' then
+        if OWN_SKILL[t.game] then
             closePhone()
             local started = GetGameTimer()
-            local passed, why = Whip.core:SkillCheck({ level = t.settings })
+            local passed, why = Whip.core:SkillCheck({ game = t.game, level = t.settings })
             local ms = GetGameTimer() - started
             openPhone('phone')
             testAnswer(t, passed, why, ms)
