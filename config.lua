@@ -20,7 +20,7 @@ Config.Modules = { 'phone', 'messages', 'bank', 'business', 'settings', 'skillch
 
 -- Built-in apps only developers see: players with dev tools who turned developer mode on in /w. They come and go as
 -- it is switched. Each also needs its own line in fxmanifest.lua's files { }.
---   skilltest   Skill Check Tester: plays any skill check (the ring or a phone game) at any level, with the numbers
+--   skilltest   Skill Check Tester: plays any skill check (the sweet spot or a phone game) at any level, with the numbers
 --               changed for the test (they are never saved: config.lua stays as it is)
 Config.DeveloperApps = { 'skilltest' }
 
@@ -94,7 +94,7 @@ Config.SpeakerRange = 8
 Config.VoiceDownText = 'Voice connection failed, is the voice resource started?'
 
 -- ---------------------------------------------------------------- skill check games on the phone
--- whip's skill check can play one of these on the phone instead of the ring: the phone comes out unfolded to a
+-- whip's skill check can play one of these on the phone instead of the sweet spot: the phone comes out unfolded to a
 -- tablet, held to the game until it is over (no home, no folding, Back gives up). Pick one in the Director's Skill
 -- Check card (Game), or from a script: exports.whip_core:SkillCheck(source, 'hard', { game = 'phone.reroute' }).
 -- Every input is a single press, so a controller and a keyboard play the same game at the same difficulty.

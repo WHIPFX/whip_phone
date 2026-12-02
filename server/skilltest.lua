@@ -29,19 +29,20 @@ local function plain(v, depth)
 end
 
 Whip.register(function()
-    -- -> { ring = { holdMs, mouseSpeed, difficulties }, games = { { key, name, goal, enabled, levels }, ... } }: the
-    -- numbers each check plays with now (config.lua's, or the ring's as an admin changed it in /whip Config)
+    -- -> { sweetspot = { holdMs, mouseSpeed, difficulties }, games = { { key, name, goal, enabled, levels }, ... } }:
+    -- the numbers each check plays with now (config.lua's, or whip_core's sweet spot as an admin changed it in /whip
+    -- Config)
     exports.whip_core:SecureCallback('whip_phone:skilltest:settings', PhoneSchema(LIGHT), function(source)
         if not developer(source) then return false, NOT_DEV end
-        return { ring = exports.whip_core:GetSkillCheckSettings(), games = PhoneSkillGames.all() }
+        return { sweetspot = exports.whip_core:GetSkillCheckSettings(), games = PhoneSkillGames.all() }
     end)
 
-    -- args = { game ('ring' or a phone game's key), level, settings }: played on their client, which answers the app
-    -- with a push ('result')
+    -- args = { game ('sweetspot' or a phone game's key), level, settings }: played on their client, which answers the
+    -- app with a push ('result')
     exports.whip_core:SecureCallback('whip_phone:skilltest:run', PhoneSchema(WRITE), function(source, _, args)
         if not developer(source) then return false, NOT_DEV end
         args = type(args) == 'table' and args or {}
-        if args.game ~= 'ring' and not PhoneSkillGames.info(args.game) then return false, 'There is no such skill check' end
+        if args.game ~= 'sweetspot' and not PhoneSkillGames.info(args.game) then return false, 'There is no such skill check' end
         if not LEVELS[args.level] then return false, 'Pick easy, medium or hard' end
         local settings = plain(args.settings, 1)
         if type(settings) ~= 'table' then return false, 'The test has no numbers' end

@@ -6,13 +6,13 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const digits = (n) => String(n ?? '').replace(/\D/g, '');
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-// The Skill Check Tester's numbers as the server sends them: whip_core's ring (config.lua section 10) and
+// The Skill Check Tester's numbers as the server sends them: whip_core's sweet spot (config.lua section 10) and
 // whip_phone's Config.SkillGames, as config.lua has them.
-const SKILL_RING = {
-  holdMs: 196, mouseSpeed: 1.0, difficulties: {
-    easy: { pieces: 4, parts: 6, widest: 3, narrowest: 1, msPerPart: 650 },
-    medium: { pieces: 8, parts: 12, widest: 4, narrowest: 1, msPerPart: 600 },
-    hard: { pieces: 16, parts: 16, widest: 4, narrowest: 1, msPerPart: 575 },
+const SKILL_SWEETSPOT = {
+  holdMs: 300, mouseSpeed: 1.0, difficulties: {
+    easy: { spots: 3, area: 30, widest: 9, narrowest: 7, msPerSpot: 1650 },
+    medium: { spots: 4, area: 27, widest: 7, narrowest: 5, msPerSpot: 1450 },
+    hard: { spots: 5, area: 24, widest: 5.5, narrowest: 3.5, msPerSpot: 1350 },
   },
 };
 const SKILL_GAMES = [
@@ -244,10 +244,10 @@ export function createMock({ modules = ['phone', 'messages', 'bank', 'business',
     },
     'whip_phone:blocks:remove': ({ number }) => { const n = digits(number); blocks = blocks.filter((b) => b.number !== n); return true; },
     // ---- the Skill Check Tester (server/skilltest.lua; a developer app): config.lua's numbers, and a test played as
-    // Lua plays it (client/main.lua): a phone game held on the phone, the ring answered after a moment
-    'whip_phone:skilltest:settings': () => ({ ring: SKILL_RING, games: SKILL_GAMES }),
+    // Lua plays it (client/main.lua): a phone game held on the phone, the sweet spot answered after a moment
+    'whip_phone:skilltest:settings': () => ({ sweetspot: SKILL_SWEETSPOT, games: SKILL_GAMES }),
     'whip_phone:skilltest:run': ({ game, level, settings }) => {
-      if (game === 'ring') {
+      if (game === 'sweetspot') {
         setTimeout(() => push('skilltest', 'result', { game, level, passed: Math.random() < 0.6, why: 'failed', ms: 2400 + Math.round(Math.random() * 3000) }), 1200);
         return true;
       }

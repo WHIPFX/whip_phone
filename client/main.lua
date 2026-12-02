@@ -309,8 +309,8 @@ end
 
 -- ---------------------------------------------------------------- an app the phone is held to (RunApp)
 -- The phone comes out unfolded to a tablet (or unfolds, if it is out), opened on one app, and is HELD to it: no home,
--- no folding, no other app, Back is the app's own (a skill check game: Give up), every game control held off as the
--- skill check ring holds them. It lets go when the app answers (app.done(result) on the page), when it is called off
+-- no folding, no other app, Back is the app's own (a skill check game: Give up), every game control held off as
+-- whip_core's skill check holds them. It lets go when the app answers (app.done(result) on the page), when it is called off
 -- (endForced), or when it is put away (giving up). Afterwards it goes back to how it was: put away, or out as it was.
 local forced = nil   -- { app, p, wasOpen, wasView }
 
@@ -347,7 +347,7 @@ local function runApp(id, args)
     if Whip.core:IsPlayerDead() == true then return nil, 'dead' end
     local f = { app = id, p = promise.new(), wasOpen = open, wasView = view }
     forced = f
-    -- Held still while it plays, as the ring holds the player (the page still hears the keyboard and the pad). Taken
+    -- Held still while it plays, as whip_core's skill check holds the player (the page still hears the keyboard and the pad). Taken
     -- BEFORE anything waits (setOpen waits for the hands: a gun holstered), so an endForced meanwhile lets it go.
     Whip.core:BlockControls('whip_phone:forced', { all = true })
     if not open then
@@ -417,8 +417,8 @@ end
 -- html/modules/skilltest asks the server (server/skilltest.lua checks it is a developer), and the server hands the
 -- test here. TEST RUNS ONLY: it plays with the tester's numbers, never saved, and nothing hangs on
 -- the answer, which goes back to the app as a push ('result').
---   The ring: it takes no focus (whip_core reads the hands through the game) and will not start over a screen that
---   has it, so the phone is put away first, and comes back out with the answer.
+--   The sweet spot (whip_core's own): it takes no focus (whip_core reads the hands through the game) and will not
+--   start over a screen that has it, so the phone is put away first, and comes back out with the answer.
 --   A phone game: it plays on the phone as any skill check does (held to it), and the tester is back when it ends.
 local testing = false
 
@@ -434,7 +434,7 @@ RegisterNetEvent('whip_phone:client:skilltest', function(t)
     if not (devOn and Whip.core:HasDevTools() == true) then return testAnswer(t, false, 'not a developer') end
     testing = true
     CreateThread(function()
-        if t.game == 'ring' then
+        if t.game == 'sweetspot' then
             closePhone()
             local started = GetGameTimer()
             local passed, why = Whip.core:SkillCheck({ level = t.settings })
