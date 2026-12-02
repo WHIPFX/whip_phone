@@ -5,7 +5,7 @@ lua54 'yes'
 name 'whip_phone'
 author 'whip'
 description 'The whip Duo phone: an NUI phone shell with no apps of its own. Every app is a module (html/modules or another resource).'
-version '1.1.0'
+version '1.1.1'
 whip_updates 'WHIPFX/whip_phone'   -- whip_core checks this repository's releases for a newer version
 
 shared_scripts {
